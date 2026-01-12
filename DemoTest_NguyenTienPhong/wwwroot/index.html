@@ -1,63 +1,228 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
-    <title>Quản lý người dùng</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Trị Nhân Sự </title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-</head>
-<body class="container mt-5">
-    <h2>Thêm Người Dùng</h2>
-    <div class="row g-3">
-        <div class="col-md-2"><input id="ma" class="form-control" placeholder="Mã"></div>
-        <div class="col-md-3"><input id="ten" class="form-control" placeholder="Họ tên"></div>
-        <div class="col-md-3"><input id="email" class="form-control" placeholder="Email"></div>
-        <div class="col-md-2"><button onclick="addUser()" class="btn btn-primary">Thêm</button></div>
-    </div>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+        }
 
-    <h2 class="mt-5">Danh sách người dùng</h2>
-    <table class="table border">
-        <thead>
-            <tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Thao tác</th></tr>
-        </thead>
-        <tbody id="userTable"></tbody>
-    </table>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .glass-card {
+            background: white;
+            border: none;
+            border-radius: 1rem;
+            shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+            cursor: pointer;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        #loadingSpinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="container py-4">
+
+    <div id="loadingSpinner" class="spinner-border text-primary" role="status"></div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-11">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark mb-0">Hệ Thống Quản Lý Người Dùng</h3>
+                </div>
+            </div>
+
+            <div class="card glass-card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h6 class="card-title mb-4 text-primary"><i class="fas fa-user-edit me-2"></i>Thông Tin Chi Tiết</h6>
+                    <form id="userForm" class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label">Mã Nhân Viên</label>
+                            <input id="ma" class="form-control shadow-none" placeholder="VD: NV001" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Họ Tên</label>
+                            <input id="hoTen" class="form-control shadow-none" placeholder="Nguyễn Văn A" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Ngày Sinh</label>
+                            <input id="ngaySinh" type="date" class="form-control shadow-none">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Email</label>
+                            <input id="email" type="email" class="form-control shadow-none" placeholder="name@company.com">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Điện Thoại</label>
+                            <input id="dienThoai" class="form-control shadow-none" placeholder="09xx xxx xxx">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Địa Chỉ</label>
+                            <input id="diaChi" class="form-control shadow-none" placeholder="Địa chỉ thường trú">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end gap-2">
+                            <button type="button" id="btnSubmit" onclick="handleSubmit()" class="btn btn-primary w-100 fw-bold">
+                                <i class="fas fa-plus me-1"></i> Lưu Dữ Liệu
+                            </button>
+                            <button type="button" id="btnCancel" onclick="resetForm()" class="btn btn-light border w-50" style="display:none">Hủy</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card glass-card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-list me-2 text-secondary"></i>Danh Sách Nhân Sự</h6>
+                        <button onclick="loadUsers()" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr class="small text-uppercase text-muted">
+                                    <th class="ps-4">Mã</th>
+                                    <th>Nhân Viên</th>
+                                    <th>Liên Hệ</th>
+                                    <th>Ngày Sinh</th>
+                                    <th class="text-end pe-4">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const apiUrl = '/api/users';
+        let isEditMode = false;
+        const spinner = document.getElementById('loadingSpinner');
 
-        // Hàm lấy danh sách và hiển thị
         async function loadUsers() {
-            const res = await fetch(apiUrl);
-            const data = await res.json();
-            const html = data.map(u => `
-                <tr>
-                    <td>${u.ma}</td>
-                    <td>${u.hoTen}</td>
-                    <td>${u.email}</td>
-                    <td><button onclick="deleteUser('${u.ma}')" class="btn btn-danger btn-sm">Xóa</button></td>
-                </tr>
-            `).join('');
-            document.getElementById('userTable').innerHTML = html;
+            spinner.style.display = 'block';
+            try {
+                const res = await fetch(apiUrl);
+                const users = await res.json();
+                document.getElementById('userTable').innerHTML = users.map(u => `
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">${u.ma}</td>
+                            <td>
+                                <div class="fw-bold">${u.hoTen}</div>
+                                <div class="small text-muted">${u.diaChi || 'Chưa cập nhật'}</div>
+                            </td>
+                            <td>
+                                <div class="small"><i class="far fa-envelope me-1"></i>${u.email}</div>
+                                <div class="small"><i class="fas fa-phone me-1"></i>${u.dienThoai || 'N/A'}</div>
+                            </td>
+                            <td class="small">${u.ngaySinh ? new Date(u.ngaySinh).toLocaleDateString('vi-VN') : '---'}</td>
+                            <td class="text-end pe-4">
+                                <button onclick="editUser('${u.ma}', '${u.hoTen}', '${u.email}', '${u.ngaySinh}', '${u.dienThoai}', '${u.diaChi}')" class="btn-action btn btn-outline-info me-1" title="Sửa"><i class="fas fa-edit small"></i></button>
+                                <button onclick="deleteUser('${u.ma}')" class="btn-action btn btn-outline-danger" title="Xóa"><i class="fas fa-trash-alt small"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+            } finally { spinner.style.display = 'none'; }
         }
 
-        // Hàm thêm người dùng
-        async function addUser() {
+        async function handleSubmit() {
             const user = {
                 ma: document.getElementById('ma').value,
-                hoTen: document.getElementById('ten').value,
-                email: document.getElementById('email').value
+                hoTen: document.getElementById('hoTen').value,
+                email: document.getElementById('email').value,
+                ngaySinh: document.getElementById('ngaySinh').value,
+                dienThoai: document.getElementById('dienThoai').value,
+                diaChi: document.getElementById('diaChi').value
             };
-            await fetch(apiUrl, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.Format(user)
-            });
-            loadUsers();
+
+            if (!user.ma || !user.hoTen) return alert("Mã và Tên không được để trống!");
+
+            spinner.style.display = 'block';
+            const method = isEditMode ? 'PUT' : 'POST';
+            const url = isEditMode ? `${apiUrl}/${user.ma}` : apiUrl;
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(user)
+                });
+
+                if (res.ok) {
+                    alert(isEditMode ? "Cập nhật thành công!" : "Thêm mới thành công!");
+                    resetForm();
+                    loadUsers();
+                } else {
+                    alert("Lỗi! Kiểm tra Logger tại Backend.");
+                }
+            } finally { spinner.style.display = 'none'; }
         }
 
-        // Hàm xóa
+        function editUser(ma, ten, email, ngay, sdt, dc) {
+            isEditMode = true;
+            document.getElementById('ma').value = ma;
+            document.getElementById('ma').disabled = true;
+            document.getElementById('hoTen').value = ten;
+            document.getElementById('email').value = email;
+            document.getElementById('ngaySinh').value = ngay ? ngay.substring(0, 10) : '';
+            document.getElementById('dienThoai').value = sdt !== 'null' ? sdt : '';
+            document.getElementById('diaChi').value = dc !== 'null' ? dc : '';
+
+            document.getElementById('btnSubmit').innerHTML = '<i class="fas fa-save me-1"></i> Cập Nhật';
+            document.getElementById('btnSubmit').className = 'btn btn-warning w-100 fw-bold';
+            document.getElementById('btnCancel').style.display = 'block';
+        }
+
+        function resetForm() {
+            isEditMode = false;
+            document.getElementById('userForm').reset();
+            document.getElementById('ma').disabled = false;
+            document.getElementById('btnSubmit').innerHTML = '<i class="fas fa-plus me-1"></i> Lưu Dữ Liệu';
+            document.getElementById('btnSubmit').className = 'btn btn-primary w-100 fw-bold';
+            document.getElementById('btnCancel').style.display = 'none';
+        }
+
         async function deleteUser(ma) {
-            await fetch(`${apiUrl}/${ma}`, { method: 'DELETE' });
-            loadUsers();
+            if (confirm(`Xác nhận xóa nhân sự [${ma}]?`)) {
+                await fetch(`${apiUrl}/${ma}`, { method: 'DELETE' });
+                loadUsers();
+            }
         }
 
         loadUsers();

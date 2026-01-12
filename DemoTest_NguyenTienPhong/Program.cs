@@ -22,6 +22,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.UseDefaultFiles(); // ?? t? ??ng tìm file index.html
-app.UseStaticFiles();  // ?? ??c d? li?u t? th? m?c wwwroot
+app.UseDefaultFiles(); 
+
+app.UseStaticFiles();
+
 app.Run();
