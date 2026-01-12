@@ -1,0 +1,6 @@
+@DemoTest_NguyenTienPhong_HostAddress = http://localhost:5128
+
+GET {{DemoTest_NguyenTienPhong_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

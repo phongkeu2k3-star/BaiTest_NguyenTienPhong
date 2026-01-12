@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Quản lý người dùng</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+    <h2>Thêm Người Dùng</h2>
+    <div class="row g-3">
+        <div class="col-md-2"><input id="ma" class="form-control" placeholder="Mã"></div>
+        <div class="col-md-3"><input id="ten" class="form-control" placeholder="Họ tên"></div>
+        <div class="col-md-3"><input id="email" class="form-control" placeholder="Email"></div>
+        <div class="col-md-2"><button onclick="addUser()" class="btn btn-primary">Thêm</button></div>
+    </div>
+
+    <h2 class="mt-5">Danh sách người dùng</h2>
+    <table class="table border">
+        <thead>
+            <tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <script>
+        const apiUrl = '/api/users';
+
+        // Hàm lấy danh sách và hiển thị
+        async function loadUsers() {
+            const res = await fetch(apiUrl);
+            const data = await res.json();
+            const html = data.map(u => `
+                <tr>
+                    <td>${u.ma}</td>
+                    <td>${u.hoTen}</td>
+                    <td>${u.email}</td>
+                    <td><button onclick="deleteUser('${u.ma}')" class="btn btn-danger btn-sm">Xóa</button></td>
+                </tr>
+            `).join('');
+            document.getElementById('userTable').innerHTML = html;
+        }
+
+        // Hàm thêm người dùng
+        async function addUser() {
+            const user = {
+                ma: document.getElementById('ma').value,
+                hoTen: document.getElementById('ten').value,
+                email: document.getElementById('email').value
+            };
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.Format(user)
+            });
+            loadUsers();
+        }
+
+        // Hàm xóa
+        async function deleteUser(ma) {
+            await fetch(`${apiUrl}/${ma}`, { method: 'DELETE' });
+            loadUsers();
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>
